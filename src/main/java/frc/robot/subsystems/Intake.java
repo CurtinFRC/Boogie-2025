@@ -44,7 +44,7 @@ public class Intake extends SubsystemBase {
   public Command out_take() {
     // Inline construction of command goes here.
     // Subsystem::RunOnce implicitly requires `this` subsystem.
-    return intake_run_voltage(-4);
+    return intake_run_voltage(-8);
   }
   /**
    * An example method querying a boolean state of the subsystem (for example, a digital sensor).
