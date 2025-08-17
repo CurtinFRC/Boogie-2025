@@ -59,7 +59,7 @@ public class RobotContainer {
         );
 
         m_Intake.setDefaultCommand(m_Intake.intake_stop());
-        m_Arm.setDefaultCommand(m_Arm.armStop()); // arm to set point for idle
+        m_Arm.setDefaultCommand(m_Arm.armIdle());
 
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
@@ -83,11 +83,13 @@ public class RobotContainer {
         // reset the field-centric heading on left bumper press
         joystick.y().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
-        // arm to set point for intaking
-        joystick.rightBumper().whileTrue(m_Intake.intake());
-        
-        // arm to set point for outaking
-        joystick.leftBumper().whileTrue(m_Intake.out_take());
+        joystick.rightBumper()
+            .whileTrue(
+                Commands.parallel(m_Intake.intake(), m_Arm.armIntake()));
+
+        joystick.leftBumper()
+            .whileTrue(
+                Commands.parallel(m_Intake.out_take(), m_Arm.armOutake()));
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }
