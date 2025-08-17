@@ -19,8 +19,9 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
-
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.Arm;
+
 public class RobotContainer {
     private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
@@ -39,6 +40,7 @@ public class RobotContainer {
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
     private final Intake m_Intake = new Intake();
+    private final Arm m_Arm = new Arm();
 
     public RobotContainer() {
         configureBindings();
@@ -57,6 +59,7 @@ public class RobotContainer {
         );
 
         m_Intake.setDefaultCommand(m_Intake.intake_stop());
+        m_Arm.setDefaultCommand(m_Arm.armStop()); // arm to set point for idle
 
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
@@ -80,8 +83,10 @@ public class RobotContainer {
         // reset the field-centric heading on left bumper press
         joystick.y().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
+        // arm to set point for intaking
         joystick.rightBumper().whileTrue(m_Intake.intake());
-
+        
+        // arm to set point for outaking
         joystick.leftBumper().whileTrue(m_Intake.out_take());
 
         drivetrain.registerTelemetry(logger::telemeterize);
